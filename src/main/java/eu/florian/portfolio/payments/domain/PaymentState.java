@@ -1,5 +1,5 @@
 package eu.florian.portfolio.payments.domain;
 
-public enum PaymentStatus {
+public enum PaymentState {
     RECEIVED
 }

@@ -23,14 +23,14 @@ public class PaymentEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private PaymentStatus status;
+    private PaymentState status;
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
 
     protected PaymentEntity() { }
 
-    public PaymentEntity(UUID id, UUID orderId, BigDecimal amount, String currency, PaymentStatus status, Instant createdAt) {
+    public PaymentEntity(UUID id, UUID orderId, BigDecimal amount, String currency, PaymentState status, Instant createdAt) {
         this.id = id;
         this.orderId = orderId;
         this.amount = amount;
@@ -56,7 +56,7 @@ public class PaymentEntity {
         return currency;
     }
 
-    public PaymentStatus getStatus() {
+    public PaymentState getStatus() {
         return status;
     }
 

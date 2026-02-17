@@ -1,6 +1,8 @@
 package eu.florian.portfolio.payments.kafka;
 
-import eu.florian.portfolio.contracts.order.OrderCreatedEvent;
+import eu.florian.portfolio.contracts.OrderCreatedEvent;
+import eu.florian.portfolio.contracts.PaymentProcessedEvent;
+import eu.florian.portfolio.contracts.PaymentStatus;
 import eu.florian.portfolio.payments.domain.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.kafka.annotation.KafkaListener;
@@ -15,13 +17,15 @@ public class OrderCreatedConsumer {
 
     private final ObjectMapper objectMapper;
     private final PaymentRepository paymentRepository;
+    private final PaymentEventPublisher paymentEventPublisher;
 
     @Value("${app.kafka.topics.orderCreated}")
     private String topic;
 
-    public OrderCreatedConsumer(ObjectMapper objectMapper, PaymentRepository paymentRepository) {
+    public OrderCreatedConsumer(ObjectMapper objectMapper, PaymentRepository paymentRepository, PaymentEventPublisher paymentEventPublisher) {
         this.objectMapper = objectMapper;
         this.paymentRepository = paymentRepository;
+        this.paymentEventPublisher = paymentEventPublisher;
     }
 
     @KafkaListener(topics = "${app.kafka.topics.orderCreated}")
@@ -33,10 +37,20 @@ public class OrderCreatedConsumer {
                 event.orderId(),
                 event.amount(),
                 event.currency(),
-                PaymentStatus.RECEIVED,
+                PaymentState.RECEIVED,
                 Instant.now()
         );
 
         paymentRepository.save(payment);
+
+        paymentEventPublisher.publish(new PaymentProcessedEvent(
+                UUID.randomUUID(),
+                payment.getId(),
+                event.orderId(),
+                PaymentStatus.SUCCEEDED,
+                event.amount(),
+                event.currency(),
+                Instant.now()
+        ));
     }
 }
